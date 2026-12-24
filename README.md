@@ -1,8 +1,24 @@
 # TransferIQ
 
+[![Project checks](https://github.com/jasonbinong/TransferIQ/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/jasonbinong/TransferIQ/actions/workflows/quality.yml) [![Research sync](https://github.com/jasonbinong/TransferIQ/actions/workflows/sync.yml/badge.svg?branch=main)](https://github.com/jasonbinong/TransferIQ/actions/workflows/sync.yml)
+
 **Can a model beat last year’s valuation?** Across 665 player-seasons in four historical windows, Ridge reduced mean absolute error by €0.51m against carrying values forward. Random Forest performed best in 2023. The separate scouting study compares market values with actual transfer fees.
 
 [Play Beat the Market](https://jasonbinong.github.io/transferiq/challenge.html) · [Research report](TransferIQ-report.pdf) · [Forecast code](forecast.py) · [BigQuery SQL](scouting.sql)
+
+## How the research works
+
+```mermaid
+flowchart LR
+  A[Historical player data] --> B[June snapshots]
+  B --> C[Ridge, Random Forest and XGBoost]
+  C --> D[Compare next June with unchanged values]
+  D --> E[Beat the Market]
+  B --> F[June 2025 shortlist]
+  F --> G[Compare estimates with recorded fees]
+```
+
+The challenge scores changes in squad valuation. A transfer fee measures what a club actually paid. These outcomes answer different questions.
 
 ## Run the study
 
