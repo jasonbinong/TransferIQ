@@ -1,0 +1,40 @@
+name: Sync portfolio research
+on:
+  schedule:
+    - cron: '53 */4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: sync-transferiq
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Apply upstream changes without overwriting conflicting work
+        run: |
+          old=$(cat .portfolio-revision)
+          git fetch --no-tags --depth=1 https://github.com/jasonbinong/jasonbinong.github.io.git main
+          new=$(git rev-parse FETCH_HEAD)
+          git fetch --no-tags --depth=1 https://github.com/jasonbinong/jasonbinong.github.io.git "$old"
+          git diff --quiet "$old" "$new" -- transferiq/ && exit 0
+          git diff --no-renames --binary "$old" "$new" -- transferiq/ | git apply -p2 --index
+          echo "$new" > .portfolio-revision
+          git add .portfolio-revision
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node test-study.cjs && node test-lab.cjs && node test-challenge.cjs
+      - name: Publish tested changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync TransferIQ from portfolio $(cat .portfolio-revision)"
+          git -c credential.helper='!gh auth git-credential' push origin HEAD:main
