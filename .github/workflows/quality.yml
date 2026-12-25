@@ -14,3 +14,10 @@ jobs:
         with:
           node-version: 22
       - run: node test-study.cjs && node test-lab.cjs && node test-challenge.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify forecast data and reproduce model evaluation
+        run: |
+          python -m pip install pandas==3.0.1 numpy==2.3.5
+          python -m unittest test_evaluation

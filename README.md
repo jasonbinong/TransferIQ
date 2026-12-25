@@ -1,5 +1,7 @@
 # TransferIQ
 
+[Model evaluation and pandas pipeline](EVALUATION.md) | [Validation tests](test_evaluation.py)
+
 [![Project checks](https://github.com/jasonbinong/TransferIQ/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/jasonbinong/TransferIQ/actions/workflows/quality.yml) [![Research sync](https://github.com/jasonbinong/TransferIQ/actions/workflows/sync.yml/badge.svg?branch=main)](https://github.com/jasonbinong/TransferIQ/actions/workflows/sync.yml)
 
 **Can a model beat last year’s valuation?** Across 665 player-seasons in four historical windows, Ridge reduced mean absolute error by €0.51m against carrying values forward. Random Forest performed best in 2023. The separate scouting study compares market values with actual transfer fees.
@@ -77,7 +79,7 @@ The default 2026-27 league figures come from ESPN team rosters, checked every fo
 
 ## Historical valuation forecasts
 
-Run `python forecast.py path/to/transfermarkt-datasets.duckdb` with DuckDB and NumPy. The published run uses the study archive. Run `node test-lab.cjs` and `node test-study.cjs` to verify metrics, selection and filters.
+Run `python forecast.py path/to/transfermarkt-datasets.duckdb` with the [forecast dependencies](EVALUATION.md#reproduce). The published run uses the study archive. Run `node test-lab.cjs` and `node test-study.cjs` to verify metrics, selection and filters.
 
 For each June from 2022 through 2025, fit ridge regression (fixed penalty 10) on earlier June cohorts with observed positive follow-up values. Standardize log starting value, age, log minutes, G+A/90 and league and role indicators using training rows only. Exponentiate predicted log growth and multiply by starting valuation. Compare mean absolute error to carrying forward the starting value on the same observed players. This estimates a typical valuation change, not a sale price. The greedy shortlist does not guarantee an optimal squad. Roles reflect archive metadata and incomplete follow-up can bias errors.
 
