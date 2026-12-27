@@ -107,10 +107,22 @@ flowchart LR
 
 [Explore the model audit](https://jasonbinong.github.io/transferiq/explain.html). Each window fits the training data independently. Interventional linear SHAP explains log growth, while permutation measures sensitivity in euros. Missing valuations are excluded from scoring.
 
+### Live prediction API
+
+[Try the API](https://transferiq-api-0y33.onrender.com/docs) | [Health](https://transferiq-api-0y33.onrender.com/health) | [Request metrics](https://transferiq-api-0y33.onrender.com/metrics)
+
+The Docker container on Render serves the frozen June 2025 Ridge model through FastAPI. A first request after inactivity can take about a minute. The browser calculator runs independently. The replay test checks all 244 historical forecasts. Runtime counters measure response classes and cumulative request time, not accuracy.
+
+In the interactive docs, expand POST /predict, choose Try it out and submit this example. The estimated one-year value is 18.629 million euros.
+
+```json
+{"age":22,"cost":15,"minutes":1800,"ga":0.5,"league":"GB1","role":"Centre-Forward"}
+```
+
 ### Local scenario API
 
-Use Python 3.12 and run `pip install fastapi uvicorn httpx`, then `python -m unittest test_shap test_api` and `uvicorn predict_api:app --host 127.0.0.1`. Open /docs for inputs. POST /predict scores hypothetical inputs with June 2025 parameters. It does not fetch current valuations. Keep it local until hosting, request limits and monitoring are configured.
+Use Python 3.12 and run `pip install fastapi uvicorn httpx`, then `python -m unittest test_shap test_api` and `uvicorn predict_api:app --host 127.0.0.1`. Open /docs for inputs. POST /predict scores hypothetical inputs with June 2025 parameters. It does not fetch current valuations. Use the local version for bulk tests.
 
 ## Run the Ridge scenario API
 
-Run `docker build -t transferiq-local .` and `docker run --rm -p 127.0.0.1:8000:8000 transferiq-local`. Alternatively, with FastAPI and Uvicorn installed, run `python -m uvicorn predict_api:app`. Open http://127.0.0.1:8000/docs to try a prediction. The model stays frozen at the 2025 window. GET /health identifies the model. GET /metrics summarizes prediction response classes and cumulative elapsed seconds per worker since startup. Counters reset on restart. Keep this unauthenticated development service local.
+Run `docker build -t transferiq-local .` and `docker run --rm -p 127.0.0.1:8000:8000 transferiq-local`. Alternatively, with FastAPI and Uvicorn installed, run `python -m uvicorn predict_api:app`. Open http://127.0.0.1:8000/docs to try a prediction. The model stays frozen at the 2025 window. GET /health identifies the model. GET /metrics summarizes prediction response classes and cumulative elapsed seconds per worker since startup. Counters reset on restart. The local Docker command binds only to the loopback interface.
