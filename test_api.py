@@ -19,3 +19,10 @@ class TestService(unittest.TestCase):
             before = client.get('/metrics').json()['requests'].get('4xx', 0)
             self.assertEqual(client.post('/predict', json={}).status_code, 422)
             self.assertEqual(client.get('/metrics').json()['requests']['4xx'], before+1)
+
+    def test_browser_origin(self):
+        with TestClient(app) as client:
+            for origin, expected in [('https://jasonbinong.github.io', 200), ('https://example.org', 400)]:
+                result = client.options('/predict', headers={'Origin': origin, 'Access-Control-Request-Method':'POST', 'Access-Control-Request-Headers':'content-type'})
+                self.assertEqual(result.status_code, expected)
+                self.assertEqual(result.headers.get('access-control-allow-origin'), origin if expected==200 else None)

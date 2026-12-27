@@ -111,7 +111,7 @@ flowchart LR
 
 [Try the API](https://transferiq-api-0y33.onrender.com/docs) | [Health](https://transferiq-api-0y33.onrender.com/health) | [Request metrics](https://transferiq-api-0y33.onrender.com/metrics)
 
-The Docker container on Render serves the frozen June 2025 Ridge model through FastAPI. A first request after inactivity can take about a minute. The browser calculator runs independently. The replay test checks all 244 historical forecasts. Runtime counters measure response classes and cumulative request time, not accuracy.
+The Docker container on Render serves the frozen June 2025 Ridge model through FastAPI. A first request after inactivity can take about a minute. The calculator checks the API response against the same local Ridge model and falls back to the browser after four seconds. The replay test checks all 244 historical forecasts. Runtime counters measure response classes and cumulative request time, not accuracy.
 
 In the interactive docs, expand POST /predict, choose Try it out and submit this example. The estimated one-year value is 18.629 million euros.
 

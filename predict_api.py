@@ -6,9 +6,16 @@ from math import log, exp
 from pathlib import Path
 from typing import Literal
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="TransferIQ | June 2025 scenario lab")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://jasonbinong.github.io"],
+    allow_methods=["POST"],
+    allow_headers=["Content-Type"],
+)
 model = json.loads(Path(__file__).with_name("shap.json").read_bytes())["2025"]
 leagues = ["L1","FR1","IT1","GB1","ES1"]
 roles = ["Centre-Forward","Left Winger","Right Winger","Second Striker","Attacking Midfield"]
