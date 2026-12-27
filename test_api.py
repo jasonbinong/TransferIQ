@@ -12,3 +12,10 @@ class TestService(unittest.TestCase):
             response = client.post("/predict", json=data)
             self.assertEqual(response.json()["forecast_eur_m"],row["forecast"])
         self.assertEqual(client.post("/predict",json=dict(data,minutes=0)).status_code,422)
+
+    def test_monitoring(self):
+        with TestClient(app) as client:
+            self.assertEqual(client.get('/health').json()['model'], 'ridge')
+            before = client.get('/metrics').json()['requests'].get('4xx', 0)
+            self.assertEqual(client.post('/predict', json={}).status_code, 422)
+            self.assertEqual(client.get('/metrics').json()['requests']['4xx'], before+1)

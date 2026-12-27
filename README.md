@@ -2,7 +2,7 @@
 
 [Architecture and decisions](#architecture-and-decisions)
 
-[Model evaluation and pandas pipeline](EVALUATION.md) | [Validation tests](test_evaluation.py)
+[PyTorch benchmark](NEURAL.md) | [Model evaluation and pandas pipeline](EVALUATION.md) | [Validation tests](test_evaluation.py)
 
 [![Project checks](https://github.com/jasonbinong/TransferIQ/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/jasonbinong/TransferIQ/actions/workflows/quality.yml) [![Research sync](https://github.com/jasonbinong/TransferIQ/actions/workflows/sync.yml/badge.svg?branch=main)](https://github.com/jasonbinong/TransferIQ/actions/workflows/sync.yml)
 
@@ -110,3 +110,7 @@ flowchart LR
 ### Local scenario API
 
 Use Python 3.12 and run `pip install fastapi uvicorn httpx`, then `python -m unittest test_shap test_api` and `uvicorn predict_api:app --host 127.0.0.1`. Open /docs for inputs. POST /predict scores hypothetical inputs with June 2025 parameters. It does not fetch current valuations. Keep it local until hosting, request limits and monitoring are configured.
+
+## Run the Ridge scenario API
+
+Run `docker build -t transferiq-local .` and `docker run --rm -p 127.0.0.1:8000:8000 transferiq-local`. Alternatively, with FastAPI and Uvicorn installed, run `python -m uvicorn predict_api:app`. Open http://127.0.0.1:8000/docs to try a prediction. The model stays frozen at the 2025 window. GET /health identifies the model. GET /metrics summarizes prediction response classes and cumulative elapsed seconds per worker since startup. Counters reset on restart. Keep this unauthenticated development service local.

@@ -1,5 +1,7 @@
 """Scenario service for the frozen 2025 Ridge model. Values in EUR millions."""
 import json
+import time
+from collections import Counter
 from math import log, exp
 from pathlib import Path
 from typing import Literal
@@ -28,3 +30,30 @@ def predict(row: Scenario):
     values = terms[:4] + [sum(terms[4:9]), sum(terms[9:])]
     return {"model_year":2025, "forecast_eur_m":round(row.cost*exp(model["base"]+sum(values)),3),
             "base_log_growth":model["base"], "shap_log_growth":dict(zip(model["effects"],values,strict=True))}
+
+# Aggregate counts for one worker. No request bodies or player identifiers.
+counts = Counter()
+duration = 0.0
+
+@app.middleware("http")
+async def measure(request, call_next):
+    global duration
+    if request.url.path != "/predict":
+        return await call_next(request)
+    start = time.perf_counter()
+    status = 500
+    try:
+        response = await call_next(request)
+        status = response.status_code
+        return response
+    finally:
+        counts[f"{status // 100}xx"] += 1
+        duration += time.perf_counter() - start
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "model": "ridge", "year": 2025}
+
+@app.get("/metrics")
+async def metrics():
+    return {"requests": dict(counts), "total_seconds": duration}
